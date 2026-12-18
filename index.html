@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+body{margin:0;background:#111;display:flex;justify-content:center}
+canvas{image-rendering:pixelated;width:100vw;max-width:480px;background:#1d2b1d}
+</style>
+</head>
+<body>
+<canvas id="c" width="160" height="240"></canvas>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+// path the enemies walk (x,y points)
+const path=[[0,40],[120,40],[120,110],[40,110],[40,180],[160,180]];
+// skeleton sprite: 8x8, each char is a colour
+const skel=[
+"..WWWW..",
+".WKWWKW.",
+".WWWWWW.",
+"..W..W..",
+".WWWWWW.",
+"..WWWW..",
+"..W..W..",
+".WW..WW."];
+const pal={W:'#e8e8d8',K:'#111'};
+function sprite(s,x,y){
+ for(let r=0;r<8;r++)for(let q=0;q<8;q++){
+  const ch=s[r][q]; if(pal[ch]){g.fillStyle=pal[ch];g.fillRect(Math.round(x)+q-4,Math.round(y)+r-4,1,1);}
+ }
+}
+let enemies=[{seg:0,t:0}];
+function drawMap(){
+ g.fillStyle='#1d2b1d';g.fillRect(0,0,160,240);
+ g.strokeStyle='#5a4a3a';g.lineWidth=14;g.lineJoin='round';
+ g.beginPath();path.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+}
+function loop(){
+ drawMap();
+ enemies.forEach(e=>{
+  const a=path[e.seg],b=path[e.seg+1];
+  if(!b)return;
+  const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  e.t+=0.4/len;
+  if(e.t>=1){e.t=0;e.seg++;}
+  sprite(skel,a[0]+(b[0]-a[0])*e.t,a[1]+(b[1]-a[1])*e.t);
+ });
+ requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
